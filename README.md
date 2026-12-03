@@ -14,7 +14,7 @@ An asynchronous Python reconnaissance tool for gathering DNS records, passive su
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/web-recon-tool.git
+git clone https://github.com/asamullahesafzai/web-recon-tool.git
 cd web-recon-tool
 pip install -r requirements.txt
 ```
