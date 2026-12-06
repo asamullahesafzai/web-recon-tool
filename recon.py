@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import json
 from datetime import datetime
 import aiohttp
@@ -80,12 +80,15 @@ class ReconTool:
         print(f"[*] Starting Recon on: {self.domain}")
         self.get_dns_records()
 
-        connector = aiohttp.TCPConnector(limit=20, ssl=False)
+        connector = aiohttp.TCPConnector(limit=20)
         async with aiohttp.ClientSession(connector=connector) as session:
             await self.fetch_passive_subdomains(session)
-            print(f"[+] Found {len(self.results['subdomains'])} subdomains.")
+            # Always include the apex domain so it gets probed even if crt.sh omits it.
+            hosts = sorted(set(self.results["subdomains"]) | {self.domain})
+            self.results["subdomains"] = hosts
+            print(f"[+] Found {len(hosts)} hosts to probe (including apex domain).")
 
-            tasks = [self.probe_host(session, sub) for sub in self.results["subdomains"]]
+            tasks = [self.probe_host(session, host) for host in hosts]
             await asyncio.gather(*tasks)
 
         filename = f"{self.domain}_recon.json"
@@ -97,3 +100,5 @@ class ReconTool:
 if __name__ == "__main__":
     target = input("Enter target domain: ").strip()
     asyncio.run(ReconTool(target).run())
+
+
