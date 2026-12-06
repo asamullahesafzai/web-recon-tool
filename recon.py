@@ -98,7 +98,16 @@ class ReconTool:
 
 
 if __name__ == "__main__":
-    target = input("Enter target domain: ").strip()
-    asyncio.run(ReconTool(target).run())
-
-
+    try:
+        target = input("Enter target domain: ").strip()
+    except (EOFError, KeyboardInterrupt):
+        print("\nCancelled.")
+        raise SystemExit(1)
+    if not target:
+        print("No domain provided.")
+        raise SystemExit(1)
+    try:
+        asyncio.run(ReconTool(target).run())
+    except KeyboardInterrupt:
+        print("\nCancelled.")
+        raise SystemExit(1)
